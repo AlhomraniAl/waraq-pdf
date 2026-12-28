@@ -1,0 +1,36 @@
+name: Windows build
+on: { push: { branches: [main] }, workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]    # the server editions closest to Windows 10/11
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - name: Install Tesseract and Inno Setup
+        run: choco install tesseract innosetup -y --no-progress
+      - name: Test and build
+        shell: pwsh
+        run: ./build.ps1 -Python python
+      - name: Open the real window once
+        shell: pwsh
+        run: |
+          $env:WARAQ_DATA = "$env:RUNNER_TEMP\wd"
+          Start-Process "dist\Waraq PDF\Waraq PDF.exe"
+          $f = "$env:WARAQ_DATA\running.json"
+          for ($i = 0; $i -lt 40 -and -not (Test-Path $f); $i++) { Start-Sleep 1 }
+          Start-Sleep 8
+          $r = Get-Content $f | ConvertFrom-Json
+          $b = Invoke-RestMethod "http://127.0.0.1:$($r.port)/api/boot" -Method Post -Headers @{ "X-Key" = $r.key } -Body "{}"
+          if (-not $b.ok) { throw "engine did not answer" }
+          if (-not (Get-Process msedgewebview2 -ErrorAction Ignore)) { throw "WebView2 window did not start" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WaraqPDF-${{ matrix.os }}
+          path: dist/WaraqPDF-Setup-*.exe

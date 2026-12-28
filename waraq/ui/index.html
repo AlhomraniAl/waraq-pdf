@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Waraq PDF</title>
+<link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script></head>
+<body>
+<div id="app">
+  <nav id="menubar" role="menubar" aria-label="Main menu"></nav>
+  <div id="toolbar" role="toolbar" aria-label="Tools"></div>
+  <div id="tabs" role="tablist" aria-label="Open documents"></div>
+  <main id="main">
+    <div id="rail" role="tablist" aria-orientation="vertical" aria-label="Side panels"></div>
+    <aside id="left"><header id="leftHead"></header><div id="leftBody"></div></aside>
+    <div class="splitter" id="leftSplit"></div>
+    <section id="center"></section>
+    <aside id="right" aria-label="Properties"></aside>
+  </main>
+  <footer id="status"></footer>
+</div>
+<div id="layer"></div><div id="toasts" role="status" aria-live="polite"></div>
+</body></html>
